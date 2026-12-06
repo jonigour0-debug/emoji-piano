@@ -1,4 +1,4 @@
-
+ 
 * {
   margin: 0;
   padding: 0;
@@ -6,92 +6,154 @@
 }
 
 body {
-  background: linear-gradient(135deg, #10102d, #28205a);
+  min-height: 100vh;
+  background: linear-gradient(135deg, #09091d, #21134a, #35134b);
   color: white;
   font-family: Arial, sans-serif;
   text-align: center;
-  min-height: 100vh;
   padding: 25px 12px;
   overflow-x: hidden;
 }
 
-h1 {
-  color: #ffccff;
-  font-size: 38px;
-  margin: 15px;
+header h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  color: #f0abfc;
+  text-shadow: 0 0 20px #d946ef;
+  margin: 15px 0;
 }
 
-p {
+header p {
   color: #ddd;
-  margin-bottom: 25px;
+  margin-bottom: 30px;
 }
 
-.piano-container {
-  width: min(650px, 95%);
-  height: 380px;
+main {
+  width: 100%;
+  max-width: 850px;
   margin: auto;
+}
+
+.camera-box {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 500px;
   position: relative;
   overflow: hidden;
+  margin: auto;
+  background: #080818;
   border: 3px solid #c084fc;
   border-radius: 20px;
-  background: #080818;
+  box-shadow: 0 0 25px #a855f7;
 }
 
-video, canvas {
+#camera,
+#output {
   position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  left: 0;
-  top: 0;
+  object-fit: contain;
   transform: scaleX(-1);
 }
 
-canvas {
+#output {
   z-index: 2;
+  pointer-events: none;
+}
+
+.camera-label {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  background: #111827cc;
+  color: #86efac;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 25px 0;
 }
 
 button {
-  margin: 25px;
-  padding: 15px 35px;
   border: none;
   border-radius: 30px;
-  background: #d946ef;
-  color: white;
+  padding: 15px 25px;
+  font-size: 15px;
   font-weight: bold;
+  color: white;
+  background: linear-gradient(90deg, #c026d3, #9333ea);
   cursor: pointer;
-  font-size: 17px;
+  transition: 0.2s;
 }
 
-button:hover {
-  background: #a21caf;
+button:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 0 18px #d946ef;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#stopButton {
+  background: linear-gradient(90deg, #ef4444, #be123c);
 }
 
 #status {
   color: #86efac;
-  margin: 10px;
+  font-size: 18px;
+  margin: 15px;
+  overflow-wrap: anywhere;
+}
+
+.counter {
+  margin: 15px;
+  font-size: 19px;
+  color: #f0abfc;
+}
+
+#handCount {
+  font-weight: bold;
+  color: #86efac;
+}
+
+.section-title {
+  margin: 30px 0 15px;
+  color: #e9d5ff;
 }
 
 .keys {
   display: flex;
   justify-content: center;
-  gap: 7px;
-  margin: 25px auto;
+  gap: 5px;
+  margin: 20px auto;
+  max-width: 450px;
 }
 
 .key {
-  background: white;
+  flex: 1;
+  height: 130px;
+  background: linear-gradient(white, #ddd);
+  border-radius: 0 0 12px 12px;
   color: #222;
-  width: 65px;
-  height: 120px;
-  border-radius: 0 0 10px 10px;
-  padding-top: 65px;
   font-weight: bold;
+  padding-top: 65px;
+  box-shadow: 0 5px 10px #0008;
 }
 
-.key span {
+.key small {
   display: block;
   font-size: 20px;
+  margin-top: 5px;
 }
 
 #emojiArea {
@@ -99,22 +161,40 @@ button:hover {
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  z-index: 5;
+  z-index: 10;
 }
 
 .floating {
   position: absolute;
-  font-size: 40px;
+  font-size: 35px;
   animation: floatUp 2s ease-out forwards;
 }
 
 @keyframes floatUp {
   0% {
     opacity: 1;
-    transform: translateY(0) scale(0.5);
+    transform: translateY(0) scale(0.5) rotate(0deg);
   }
+
   100% {
     opacity: 0;
-    transform: translateY(-180px) scale(1.5);
+    transform: translateY(-220px) scale(1.5) rotate(35deg);
+  }
+}
+
+footer {
+  color: #aaa;
+  margin: 35px 0 10px;
+  font-size: 13px;
+}
+
+@media (max-width: 500px) {
+  .key {
+    height: 100px;
+    padding-top: 45px;
+  }
+
+  button {
+    padding: 13px 17px;
   }
 }
