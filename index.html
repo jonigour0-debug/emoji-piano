@@ -4,34 +4,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Emoji Piano</title>
+
+  <title>Emoji Piano 🎹</title>
+
   <link rel="stylesheet" href="style.css">
+
+  <!-- MediaPipe hand detection -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
 </head>
+
 <body>
 
-  <h1>🎹 EMOJI PIANO</h1>
-  <p>Move your fingers and create music!</p>
+  <header>
+    <h1>🎹 EMOJI PIANO</h1>
+    <p>Turn your fingers into music!</p>
+  </header>
 
-  <div class="piano-container">
-    <video id="camera" autoplay playsinline muted></video>
-    <canvas id="output"></canvas>
-  </div>
+  <main>
 
-  <button id="startButton">START CAMERA</button>
+    <div class="camera-box">
+      <video id="camera" autoplay playsinline muted></video>
+      <canvas id="output"></canvas>
 
-  <h2 id="status">Camera is waiting...</h2>
+      <div class="camera-label">
+        LIVE HAND TRACKING
+      </div>
+    </div>
 
-  <div class="keys">
-    <div class="key">C 🎵</div>
-    <div class="key">D 💖</div>
-    <div class="key">E 🌟</div>
-    <div class="key">F 🎶</div>
-    <div class="key">G ✨</div>
-  </div>
+    <div class="controls">
+      <button id="startButton">START CAMERA</button>
+      <button id="stopButton" disabled>STOP CAMERA</button>
+    </div>
+
+    <h2 id="status">Camera is waiting...</h2>
+
+    <div class="counter">
+      Hands detected: <span id="handCount">0</span> / 7
+    </div>
+
+    <h2 class="section-title">VIRTUAL PIANO</h2>
+
+    <div class="keys">
+      <div class="key">C <small>🎵</small></div>
+      <div class="key">D <small>💖</small></div>
+      <div class="key">E <small>🌟</small></div>
+      <div class="key">F <small>🎶</small></div>
+      <div class="key">G <small>✨</small></div>
+    </div>
+
+  </main>
 
   <div id="emojiArea"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+  <footer>
+    Made with ❤️ using Hand Tracking Technology
+  </footer>
+
   <script src="script.js"></script>
 
 </body>
