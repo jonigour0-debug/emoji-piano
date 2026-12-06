@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emoji Piano 🎹</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+</head>
+<body>
+
+  <h1>🎹 EMOJI PIANO</h1>
+  <p>Move your fingers and create music!</p>
+
+  <div class="piano-container">
+    <video id="camera" autoplay playsinline></video>
+    <canvas id="output"></canvas>
+  </div>
+
+  <button id="startButton">START CAMERA</button>
+
+  <h2 id="status">Camera is waiting...</h2>
+
+  <div class="keys">
+    <div class="key">C <span>🎵</span></div>
+    <div class="key">D <span>🎶</span></div>
+    <div class="key">E <span>🌟</span></div>
+    <div class="key">F <span>💖</span></div>
+    <div class="key">G <span>✨</span></div>
+  </div>
+
+  <div id="emojiArea"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
