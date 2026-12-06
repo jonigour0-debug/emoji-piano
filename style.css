@@ -1,0 +1,120 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: linear-gradient(135deg, #10102d, #28205a);
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  min-height: 100vh;
+  padding: 25px 12px;
+  overflow-x: hidden;
+}
+
+h1 {
+  color: #ffccff;
+  font-size: 38px;
+  margin: 15px;
+}
+
+p {
+  color: #ddd;
+  margin-bottom: 25px;
+}
+
+.piano-container {
+  width: min(650px, 95%);
+  height: 380px;
+  margin: auto;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #c084fc;
+  border-radius: 20px;
+  background: #080818;
+}
+
+video, canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  left: 0;
+  top: 0;
+  transform: scaleX(-1);
+}
+
+canvas {
+  z-index: 2;
+}
+
+button {
+  margin: 25px;
+  padding: 15px 35px;
+  border: none;
+  border-radius: 30px;
+  background: #d946ef;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+button:hover {
+  background: #a21caf;
+}
+
+#status {
+  color: #86efac;
+  margin: 10px;
+}
+
+.keys {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin: 25px auto;
+}
+
+.key {
+  background: white;
+  color: #222;
+  width: 65px;
+  height: 120px;
+  border-radius: 0 0 10px 10px;
+  padding-top: 65px;
+  font-weight: bold;
+}
+
+.key span {
+  display: block;
+  font-size: 20px;
+}
+
+#emojiArea {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+
+.floating {
+  position: absolute;
+  font-size: 40px;
+  animation: floatUp 2s ease-out forwards;
+}
+
+@keyframes floatUp {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-180px) scale(1.5);
+  }
+}
