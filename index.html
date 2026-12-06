@@ -1,18 +1,11 @@
-
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Emoji Piano 🎹</title>
+  <title>Emoji Piano</title>
   <link rel="stylesheet" href="style.css">
-  
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
-
 </head>
 <body>
 
@@ -20,7 +13,7 @@
   <p>Move your fingers and create music!</p>
 
   <div class="piano-container">
-    <video id="camera" autoplay playsinline></video>
+    <video id="camera" autoplay playsinline muted></video>
     <canvas id="output"></canvas>
   </div>
 
@@ -29,15 +22,17 @@
   <h2 id="status">Camera is waiting...</h2>
 
   <div class="keys">
-    <div class="key">C <span>🎵</span></div>
-    <div class="key">D <span>🎶</span></div>
-    <div class="key">E <span>🌟</span></div>
-    <div class="key">F <span>💖</span></div>
-    <div class="key">G <span>✨</span></div>
+    <div class="key">C 🎵</div>
+    <div class="key">D 💖</div>
+    <div class="key">E 🌟</div>
+    <div class="key">F 🎶</div>
+    <div class="key">G ✨</div>
   </div>
 
   <div id="emojiArea"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
   <script src="script.js"></script>
+
 </body>
 </html>
