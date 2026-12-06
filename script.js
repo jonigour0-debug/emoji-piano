@@ -7,65 +7,107 @@ const statusText = document.getElementById("status");
 const startButton = document.getElementById("startButton");
 
 let audio;
-let previousState = [true, true, true, true, true];
-let camera;
+let stream;
+let processing = false;
+let previous = [false, false, false, false, false];
 
 const notes = [261.63, 293.66, 329.63, 349.23, 392];
 const emojis = ["🎵", "💖", "🌟", "🎶", "✨"];
 
-function playNote(frequency) {
-  if (!audio) return;
-
+function playNote(freq) {
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
 
   oscillator.type = "sine";
-  oscillator.frequency.value = frequency;
+  oscillator.frequency.value = freq;
 
   gain.gain.setValueAtTime(0.25, audio.currentTime);
   gain.gain.exponentialRampToValueAtTime(
-    0.001, audio.currentTime + 0.7
+    0.001, audio.currentTime + 0.6
   );
 
   oscillator.connect(gain);
   gain.connect(audio.destination);
 
   oscillator.start();
-  oscillator.stop(audio.currentTime + 0.7);
+  oscillator.stop(audio.currentTime + 0.6);
 }
 
 function showEmoji(emoji) {
-  const element = document.createElement("div");
+  const el = document.createElement("div");
+  el.className = "floating";
+  el.textContent = emoji;
+  el.style.left = Math.random() * 85 + "%";
+  el.style.top = "65%";
 
-  element.className = "floating";
-  element.textContent = emoji;
-  element.style.left = Math.random() * 85 + "%";
-  element.style.top = "65%";
-
-  document.getElementById("emojiArea").appendChild(element);
-
-  setTimeout(() => element.remove(), 2000);
+  document.getElementById("emojiArea").appendChild(el);
+  setTimeout(() => el.remove(), 2000);
 }
 
 function detectFingers(hand) {
   const tips = [8, 12, 16, 20];
   const joints = [6, 10, 14, 18];
 
-  const raised = [];
+  const result = [];
 
   // Thumb
-  raised.push(
+  result.push(
     Math.abs(hand[4].x - hand[2].x) > 0.06
   );
 
-  // Index, middle, ring and little finger
+  // Other four fingers
   for (let i = 0; i < 4; i++) {
-    raised.push(
+    result.push(
       hand[tips[i]].y < hand[joints[i]].y
     );
   }
 
-  return raised;
+  return result;
+}
+
+function drawHand(hand) {
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Draw finger landmark points
+  hand.forEach(point => {
+    ctx.beginPath();
+    ctx.arc(
+      point.x * canvas.width,
+      point.y * canvas.height,
+      6, 0, Math.PI * 2
+    );
+    ctx.fillStyle = "#ff00ff";
+    ctx.fill();
+  });
+
+  // Draw connections between finger points
+  const connections = [
+    [0,1],[1,2],[2,3],[3,4],
+    [0,5],[5,6],[6,7],[7,8],
+    [5,9],[9,10],[10,11],[11,12],
+    [9,13],[13,14],[14,15],[15,16],
+    [13,17],[17,18],[18,19],[19,20],
+    [0,17]
+  ];
+
+  ctx.strokeStyle = "#00ffcc";
+  ctx.lineWidth = 4;
+
+  connections.forEach(([a,b]) => {
+    ctx.beginPath();
+    ctx.moveTo(
+      hand[a].x * canvas.width,
+      hand[a].y * canvas.height
+    );
+    ctx.lineTo(
+      hand[b].x * canvas.width,
+      hand[b].y * canvas.height
+    );
+    ctx.stroke();
+  });
 }
 
 const hands = new Hands({
@@ -82,94 +124,85 @@ hands.setOptions({
 
 hands.onResults(results => {
 
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
   if (
     results.multiHandLandmarks &&
     results.multiHandLandmarks.length > 0
   ) {
-
     const hand = results.multiHandLandmarks[0];
 
-    drawConnectors(
-      ctx,
-      hand,
-      HAND_CONNECTIONS,
-      { color: "#00FFCC", lineWidth: 4 }
-    );
-
-    drawLandmarks(
-      ctx,
-      hand,
-      { color: "#FF00FF", lineWidth: 2 }
-    );
+    drawHand(hand);
 
     const fingers = detectFingers(hand);
 
-    fingers.forEach((isRaised, index) => {
-
-      // Finger was raised and is now lowered
-      if (previousState[index] && !isRaised) {
-
-        playNote(notes[index]);
-        showEmoji(emojis[index]);
-
+    fingers.forEach((raised, i) => {
+      if (previous[i] && !raised) {
+        playNote(notes[i]);
+        showEmoji(emojis[i]);
       }
-
     });
 
-    previousState = fingers;
+    previous = fingers;
 
-    statusText.textContent =
-      "HAND DETECTED! 🎹 Play your music!";
+    statusText.textContent = "Hand detected! 🎹";
 
   } else {
-
-    statusText.textContent =
-      "Show your hand inside the camera!";
-
-    previousState = [true, true, true, true, true];
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    statusText.textContent = "Show your hand to camera";
+    previous = [false, false, false, false, false];
   }
 });
 
-startButton.addEventListener("click", async () => {
+async function processVideo() {
+  if (!processing) return;
 
   try {
+    if (video.readyState >= 2) {
+      await hands.send({ image: video });
+    }
+  } catch (error) {
+    console.error(error);
+    statusText.textContent = "Tracking error: " + error.message;
+    processing = false;
+    return;
+  }
 
+  if (processing) {
+    requestAnimationFrame(processVideo);
+  }
+}
+
+startButton.addEventListener("click", async () => {
+  try {
     startButton.disabled = true;
-    statusText.textContent = "Starting camera...";
+    statusText.textContent = "Loading hand detection...";
 
     audio = new (
-      window.AudioContext ||
-      window.webkitAudioContext
+      window.AudioContext || window.webkitAudioContext
     )();
 
     await audio.resume();
 
-    camera = new Camera(video, {
-      onFrame: async () => {
-        await hands.send({ image: video });
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: "user",
+        width: 640,
+        height: 480
       },
-      width: 640,
-      height: 480
+      audio: false
     });
 
-    await camera.start();
+    video.srcObject = stream;
+    await video.play();
 
-    startButton.textContent = "CAMERA STARTED";
+    processing = true;
+    processVideo();
+
+    startButton.textContent = "PIANO IS READY 🎹";
     statusText.textContent = "Show your hand!";
 
   } catch (error) {
-
     console.error(error);
-
-    statusText.textContent =
-      "ERROR: " + error.message;
-
+    statusText.textContent = "Error: " + error.message;
     startButton.disabled = false;
   }
-
 });
